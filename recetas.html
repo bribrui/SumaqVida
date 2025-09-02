@@ -1,638 +1,322 @@
 <!DOCTYPE html>
 <html lang="es">
-<head>
+<head><script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Recetas Saludables | SugarTrack</title>
+  <title>Detalle de Receta</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link rel="stylesheet" href="/css/style.css">
-  <script src="/js/app.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
   <style>
-    .color-rosa{
+    body {
+      background: #f6f6f6;
+    }
+    .receta-header {
+      background: linear-gradient(90deg, #e0356d 60%, #f78585 100%);
+      color: #fff;
+      padding: 2rem 1rem;
+      border-radius: 1rem;
+      margin-bottom: 2rem;
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+    }
+    .receta-header img {
+      max-width: 350px;
+      border-radius: 1rem;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+      border: 4px solid #fff;
+      
+    }
+    .receta-info {
+      margin-bottom: 1rem;
+    }
+    .receta-section {
+      margin-bottom: 2rem;
+      background: #ffe8e8;
+      border-radius: 1rem;
+      padding: 1.5rem;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+    .receta-section h5 {
+      color: #e0356d;
+      margin-bottom: 1rem;
+      font-weight: 600;
+    }
+    .form-check-input:checked {
+      background-color: #e0356d;
+      border-color: #e0356d;
+    }
+    .receta-footer {
+      background: #f8f9fa;
+      padding: 1.5rem;
+      border-radius: 1rem;
+      margin-top: 2rem;
+      text-align: center;
+      color: #888;
+    }
+    .badge {
+      font-size: 1rem;
+      background: #e0356d;
+    }
+    .icon-title {
+      font-size: 2rem;
+      vertical-align: middle;
+      margin-right: 0.5rem;
       color: #e0356d;
     }
-    .filter-btn {
-      border-radius: 20px;
-      padding: 6px 16px;
-      font-size: 0.875rem;
+    @media (max-width: 991px) {
+      .row {
+        flex-direction: column;
+      }
+      .col-lg-4, .col-lg-8 {
+        max-width: 100%;
+      }
     }
-
-    .card-title {
-      min-height: 48px;
-    }
-
-    .card-img-top {
-      height: 180px;
-      object-fit: cover;
-    }
-
-    .filter-container {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 10px;
-      margin-bottom: 2rem;
-    }
-    /* Botones primarios personalizados */
-    .btn-custom {
-    background-color: #e0356d;
-    color: white;
-    border: none;
-    }
-
-    .btn-custom:hover,
-    .btn-custom:focus {
-    background-color: #c72f61; /* tono más oscuro al pasar el mouse */
-    color: white;
-    }
-
-    /* Opcional: para aplicar también al outline si estás usando .btn-outline-primary */
-    .btn-outline-custom {
-    border-color: #e0356d;
-    color: #e0356d;
-    }
-
-    .btn-outline-custom:hover,
-    .btn-outline-custom:focus {
-    background-color: #e0356d;
-    color: white;
-    border-color: #e0356d;
-    }
-
   </style>
 </head>
 <body>
-
-  <!-- Header reutilizable -->
-  <div id="include-header"></div>
-
-  <main class="container py-5 mt-5">
-    <h2 class="text-center mb-3 text-primary fw-bold">
-      <i class="bi bi-egg-fried me-2"></i>Recetas Saludables Recomendadas
-    </h2>
-    <p class="text-center text-muted mb-4">Sugerencias nutritivas según tus niveles de glucosa.</p>
-
-    <!-- Filtros -->
-    <div class="filter-container">
-      <button class="btn btn-outline-custom btn-sm filter-btn">Glucosa alta</button>
-      <button class="btn btn-outline-custom btn-sm filter-btn">Glucosa normal</button>
-      <button class="btn btn-outline-custom btn-sm filter-btn">Desayuno</button>
-      <button class="btn btn-outline-custom btn-sm filter-btn">Almuerzo</button>
-      <button class="btn btn-outline-custom btn-sm filter-btn">Cena ligera</button>
-      <button class="btn btn-outline-custom btn-sm filter-btn">Bajo en carbohidratos</button>
+  <div class="container py-5">
+    <div id="receta-detalle"></div>
+    <a href="/recetas.html" class="btn btn-outline-custom mt-4"><i class="bi bi-arrow-left"></i> Volver a recetas</a>
+    <div class="receta-footer">
+      © 2025 SumaqVida - Todos los derechos reservados
     </div>
+  </div>
+  <script>
+    const recetas = {
+      13: {
+        titulo: "Helado de frutos rojos",
+        imagen: "/assets/img/helado-frutos-rojos-receta.jpg",
+        descripcion: "Un postre ligero y refrescante elaborado con fresas, arándanos y frambuesas naturales. Bajo en azúcar, rico en antioxidantes y fibra, ideal para cuidar la glucosa sin dejar de disfrutar de un sabor dulce y fresco.",
+        tiempo: "10 minutos + 2 horas de congelación",
+        porciones: "4",
+        ingredientes: [
+  { nombre: "1 taza de frutos rojos congelados", imagen: "/assets/ilustraciones/frutos rojos.png" },
+  { nombre: "1/2 taza de yogur griego sin azúcar", imagen: "/assets/ilustraciones/yogurt griego.png" },
+  { nombre: "1 cucharada de stevia o eritritol (opcional)", imagen: "/assets/ilustraciones/stevia.png" },
+  { nombre: "1 cucharadita de jugo de limón", imagen: "/assets/ilustraciones/limon.png" }
+],
+        preparacion: [
+          "Coloca todos los ingredientes en una licuadora o procesador de alimentos.",
+          "Mezcla hasta obtener una textura cremosa y suave (aproximadamente 1-2 minutos).",
+          "Sirve inmediatamente como helado suave o congela por 1 hora para una textura más firme, removiendo cada 20 minutos paraevitar cristales. Sirve frío."
+        ],
+        consejos: "Puedes usar frutos rojos frescos y añadir semillas de chía.",
+        nutricional: {
+          calorias: "50 kcal",
+          grasa_total: "1.2 g (2% VD)",
+          grasa_saturada: "0.6 g (3% VD)",
+          grasa_trans: "0 g",
+          colesterol: "2 mg (1% VD)",
+          sodio: "15 mg (1% VD)",
+          carbohidratos: "7 g (3% VD)",
+          fibra: "2 g (8% VD)",
+          azucares: "4 g",
+          azucares_añadidos: "0 g (0% VD)",
+          proteinas: "4 g",
+          vitaminas: {
+            vitamina_c: "15% VD",
+            calcio: "4% VD",
+            hierro: "2% VD",
+            potasio: "5% VD"
+          }
+        }
+      }
+    };
 
-    <!-- Cards de recetas -->
-    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
-      <!-- Receta 1 -->
-      <div class="col">
-        <div class="card shadow-sm h-100 border-0">
-          <img src="/assets/img/ensalada-atun-palta.jpg" class="card-img-top" alt="Ensalada">
-          <div class="card-body">
-            <h5 class="card-title color-rosa">Ensalada de atún y palta</h5>
-            <p class="card-text">Alta en fibra y omega 3. Ideal para glucosa elevada.</p>
-            <a href="#" class="btn btn-custom btn-sm">Ver receta</a>
-          </div>
-        </div>
-      </div>
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get('id');
+    const receta = recetas[id];
 
-      <!-- Receta 2 -->
-      <div class="col">
-        <div class="card shadow-sm h-100 border-0">
-          <img src="/assets/img/salteado-de-pollo-con-verduras.jpg" class="card-img-top" alt="Verduras y pollo">
-          <div class="card-body">
-            <h5 class="card-title color-rosa">Salteado de verduras con pollo</h5>
-            <p class="card-text">Alto en proteína magra. Regula la glucosa post comida.</p>
-            <a href="#" class="btn btn-custom btn-sm">Ver receta</a>
-          </div>
-        </div>
-      </div>
-
-      <!-- Receta 3 -->
-      <div class="col">
-        <div class="card shadow-sm h-100 border-0">
-          <img src="/assets/img/smoothie-verde.jpg" class="card-img-top" alt="Smoothie verde">
-          <div class="card-body">
-            <h5 class="card-title color-rosa">Smoothie verde sin azúcar</h5>
-            <p class="card-text">Espinaca, pepino y limón. Refrescante y bajo en calorías.</p>
-            <a href="#" class="btn btn-custom btn-sm">Ver receta</a>
-          </div>
-        </div>
-      </div>
-
-      <!-- Receta 4 -->
-      <div class="col">
-        <div class="card shadow-sm h-100 border-0">
-          <img src="/assets/img/omelette-espinaca.jpeg" class="card-img-top" alt="Omelette saludable">
-          <div class="card-body">
-            <h5 class="card-title color-rosa">Omelette de espinaca y champiñones</h5>
-            <p class="card-text">Rico en proteína y bajo en carbohidratos. Perfecto para el desayuno.</p>
-            <a href="#" class="btn btn-custom btn-sm">Ver receta</a>
-          </div>
-        </div>
-      </div>
-
-      <!-- Receta 5 -->
-      <div class="col">
-        <div class="card shadow-sm h-100 border-0">
-          <img src="/assets/img/spaghettu-zapallo-italiano.jpg" class="card-img-top" alt="Pasta de zapallito">
-          <div class="card-body">
-            <h5 class="card-title color-rosa">Espagueti de zapallito italiano</h5>
-            <p class="card-text">Alternativa sin harina, ideal para controlar glucosa.</p>
-            <a href="#" class="btn btn-custom btn-sm">Ver receta</a>
-          </div>
-        </div>
-      </div>
-
-      <!-- Receta 6 -->
-      <div class="col">
-        <div class="card shadow-sm h-100 border-0">
-          <img src="/assets/img/pescado-brocoli.jpg" class="card-img-top" alt="Pescado a la plancha">
-          <div class="card-body">
-            <h5 class="card-title color-rosa">Pescado al horno con brócoli</h5>
-            <p class="card-text">Omega 3 y fibra. Ideal para cenas ligeras.</p>
-            <a href="#" class="btn btn-custom btn-sm">Ver receta</a>
-          </div>
+    if (receta) {
+  document.getElementById('receta-detalle').innerHTML = `
+    <div class="receta-header">
+      <img src="${receta.imagen}" alt="${receta.titulo}">
+      <div>
+        <h1><span class="icon-title"><i class="bi bi-egg-fried"></i></span>${receta.titulo}</h1>
+        <p>${receta.descripcion}</p>
+        <div class="receta-info">
+          <span class="badge me-2"><i class="bi bi-clock"></i> ${receta.tiempo || ''}</span>
+          <span class="badge"><i class="bi bi-people"></i> ${receta.porciones || ''} porciones</span>
         </div>
       </div>
     </div>
-    
-<div class="row row-cols-1 row-cols-md-3 g-4 mb-4">
-  <!-- Receta 7 -->
-  <div class="col">
-    <div class="card shadow-sm h-100 border-0">
-      <img src="/assets/img/iamge 2.png" class="card-img-top" alt="Mazamorra de Quinua">
-      <div class="card-body">
-        <h5 class="card-title color-rosa">Mazamorra de Quinua</h5>
-        <p class="card-text">Omega 3 y fibra. Ideal para cenas ligeras.</p>
-        <a href="#" class="btn btn-custom btn-sm">Ver receta</a>
-      </div>
-    </div>
-  </div>
-  <!-- Receta 11 -->
-  <div class="col">
-    <div class="card shadow-sm h-100 border-0">
-      <img src="/assets/img/saltaditodeacelgas.jpg" class="card-img-top" alt="Salteado de Acelgas">
-      <div class="card-body">
-        <h5 class="card-title color-rosa">Salteado de Acelgas</h5>
-        <p class="card-text">Omega 3 y fibra. Ideal para cenas ligeras.</p>
-        <a href="#" class="btn btn-custom btn-sm">Ver receta</a>
-      </div>
-    </div>
-  </div>
-  <!-- Receta 12 -->
-  <div class="col">
-    <div class="card shadow-sm h-100 border-0">
-      <img src="/assets/img/hamburguesa-lentejas-7.jpg" class="card-img-top" alt="Hamburguesa de lentejas">
-      <div class="card-body">
-        <h5 class="card-title color-rosa">Hamburguesa de lentejas</h5>
-        <p class="card-text">Omega 3 y fibra. Ideal para cenas ligeras.</p>
-        <a href="#" class="btn btn-custom btn-sm">Ver receta</a>
-      </div>
-    </div>
+    <!-- Votación y botones debajo de la info principal -->
+<div class="receta-section text-center mb-3" style="background:transparent;box-shadow:none;">
+  <span style="color:#e0356d;">Califica esta receta:</span>
+  <span id="estrellas-voto">
+    <i class="bi bi-star" data-star="1" style="font-size:1.5rem;cursor:pointer;color:#ffd700;"></i>
+    <i class="bi bi-star" data-star="2" style="font-size:1.5rem;cursor:pointer;color:#ffd700;"></i>
+    <i class="bi bi-star" data-star="3" style="font-size:1.5rem;cursor:pointer;color:#ffd700;"></i>
+    <i class="bi bi-star" data-star="4" style="font-size:1.5rem;cursor:pointer;color:#ffd700;"></i>
+    <i class="bi bi-star" data-star="5" style="font-size:1.5rem;cursor:pointer;color:#ffd700;"></i>
+  </span>
+  <div class="mt-2">
+    <button class="btn btn-outline-danger btn-sm" id="btn-favorito"><i class="bi bi-heart"></i> Favorito</button>
+    <button class="btn btn-outline-success btn-sm" id="btn-lista-super"><i class="bi bi-cart"></i> Lista de compras</button>
+    <button class="btn btn-outline-secondary btn-sm" id="btn-calendario"><i class="bi bi-calendar-event"></i> Calendario</button>
   </div>
 </div>
+    <div class="row">
+      <div class="col-lg-8">
+        <div class="receta-section">
+          <h5><i class="bi bi-basket"></i> Ingredientes</h5>
+          <form id="ingredientes-form">
+            ${receta.ingredientes.map((i, idx) => `
+              <div class="form-check mb-2 d-flex align-items-center">
+                <input class="form-check-input me-2" type="checkbox" id="ing${idx}">
+                <img src="${i.imagen}" alt="img" style="width:32px;height:32px;object-fit:cover;border-radius:6px;margin-right:10px;">
+                <label class="form-check-label" for="ing${idx}">${i.nombre}</label>
+              </div>
+            `).join('')}
+          </form>
+        </div>
+        <div class="receta-section">
+          <h5><i class="bi bi-journal-text"></i> Preparación</h5>
+          <ol class="list-group list-group-numbered">
+            ${receta.preparacion.map(p => `<li class="list-group-item">${p}</li>`).join('')}
+          </ol>
+        </div>
+        ${receta.consejos ? `
+        <div class="receta-section">
+          <h5><i class="bi bi-lightbulb"></i> Consejos</h5>
+          <p>${receta.consejos}</p>
+        </div>` : ''}
+        <!-- Gráficos debajo de consejos -->
+        <div class="receta-section p-3" style="background:#fff; border-radius:0.75rem; box-shadow:0 2px 8px rgba(0,0,0,0.06); margin-top:2rem;">
+          <h5 class="mb-3" style="color:#e0356d;">
+            <i class="bi bi-pie-chart"></i> Gráficos Nutricionales
+          </h5>
+          <div class="mb-4">
+            <canvas id="graficoCircular" width="150" height="150"></canvas>
+          </div>
+          <div>
+            <canvas id="graficoLinea" width="10" height="10"></canvas>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-4">
+        <div class="receta-section p-3" style="background:#fff; border-radius:0.75rem; box-shadow:0 2px 8px rgba(0,0,0,0.06);">
+          <h5 class="mb-3" style="color:#e0356d;">
+            <i class="bi bi-bar-chart"></i> Información Nutricional <span style="font-size:1rem;">(aprox. por porción)</span>
+          </h5>
+          <table class="table table-bordered align-middle mb-3" style="background:#fff;">
+            <tbody>
+              <tr><td>Calorías</td><td><strong>${receta.nutricional.calorias}</strong></td></tr>
+              <tr><td>Grasa Total</td><td><strong>${receta.nutricional.grasa_total}</strong></td></tr>
+              <tr><td>Grasa Saturada</td><td><strong>${receta.nutricional.grasa_saturada}</strong></td></tr>
+              <tr><td>Grasa Trans</td><td><strong>${receta.nutricional.grasa_trans}</strong></td></tr>
+              <tr><td>Colesterol</td><td><strong>${receta.nutricional.colesterol}</strong></td></tr>
+              <tr><td>Sodio</td><td><strong>${receta.nutricional.sodio}</strong></td></tr>
+              <tr><td>Carbohidratos Totales</td><td><strong>${receta.nutricional.carbohidratos}</strong></td></tr>
+              <tr><td>Fibra Dietética</td><td><strong>${receta.nutricional.fibra}</strong></td></tr>
+              <tr><td>Azúcares Totales</td><td><strong>${receta.nutricional.azucares}</strong></td></tr>
+              <tr><td>Azúcares añadidos</td><td><strong>${receta.nutricional.azucares_añadidos}</strong></td></tr>
+              <tr><td>Proteínas</td><td><strong>${receta.nutricional.proteinas}</strong></td></tr>
+            </tbody>
+          </table>
+          <h6 class="mb-2" style="color:#e0356d;">🥗 Vitaminas y Minerales:</h6>
+          <table class="table table-bordered align-middle" style="background:#fff;">
+            <tbody>
+              <tr><td>Vitamina C</td><td><strong>${receta.nutricional.vitaminas.vitamina_c}</strong></td></tr>
+              <tr><td>Calcio</td><td><strong>${receta.nutricional.vitaminas.calcio}</strong></td></tr>
+              <tr><td>Hierro</td><td><strong>${receta.nutricional.vitaminas.hierro}</strong></td></tr>
+              <tr><td>Potasio</td><td><strong>${receta.nutricional.vitaminas.potasio}</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  `;
+  // Gráficos con Chart.js
+  setTimeout(() => {
+    // Circular
+    const ctxPie = document.getElementById('graficoCircular').getContext('2d');
+    new Chart(ctxPie, {
+      type: 'doughnut',
+      data: {
+        labels: ['Fibra', 'Proteínas', 'Grasa Total', 'Carbohidratos', 'Azúcares'],
+        datasets: [{
+          data: [
+            parseFloat(receta.nutricional.fibra),
+            parseFloat(receta.nutricional.proteinas),
+            parseFloat(receta.nutricional.grasa_total),
+            parseFloat(receta.nutricional.carbohidratos),
+            parseFloat(receta.nutricional.azucares)
+          ],
+          backgroundColor: [
+            '#e0356d', '#36b9cc', '#f6c23e', '#1cc88a', '#d35b5b'
+          ]
+        }]
+      },
+      options: {
+        plugins: {
+          legend: { position: 'bottom' }
+        }
+      }
+    });
+    // Línea
+    const ctxLine = document.getElementById('graficoLinea').getContext('2d');
+    new Chart(ctxLine, {
+      type: 'line',
+      data: {
+        labels: ['Fibra', 'Proteínas', 'Grasa Total', 'Carbohidratos', 'Azúcares'],
+        datasets: [{
+          label: 'Cantidad (g)',
+          data: [
+            parseFloat(receta.nutricional.fibra),
+            parseFloat(receta.nutricional.proteinas),
+            parseFloat(receta.nutricional.grasa_total),
+            parseFloat(receta.nutricional.carbohidratos),
+            parseFloat(receta.nutricional.azucares)
+          ],
+          fill: false,
+          borderColor: '#e0356d',
+          backgroundColor: '#e0356d',
+          tension: 0.3
+        }]
+      },
+      options: {
+        plugins: {
+          legend: { display: false }
+        },
+        scales: {
+          y: { beginAtZero: true }
+        }
+      }
+    });
+  }, 100);
+} else {
+  // Votación estrellas
+document.querySelectorAll('#estrellas-voto .bi-star').forEach(star => {
+  star.addEventListener('click', function() {
+    const val = parseInt(this.getAttribute('data-star'));
+    document.querySelectorAll('#estrellas-voto .bi-star').forEach((s, i) => {
+      s.classList.toggle('bi-star-fill', i < val);
+      s.classList.toggle('bi-star', i >= val);
+    });
+    // Puedes guardar el voto en localStorage si quieres
+  });
+});
 
-<!-- Receta 8, 9 y 10 en 3 columnas -->
-<div class="row row-cols-1 row-cols-md-3 g-4 mb-4">
-  <!-- Receta 8 -->
-  <div class="col">
-    <div class="card shadow-sm h-100 border-0">
-      <img src="/assets/img/iamge 3.png" class="card-img-top" alt="Tomates rellenos con quinua">
-      <div class="card-body">
-        <h5 class="card-title color-rosa">Tomates rellenos con quinua</h5>
-        <p class="card-text">Omega 3 y fibra. Ideal para cenas ligeras.</p>
-        <a href="#" class="btn btn-custom btn-sm">Ver receta</a>
-      </div>
-    </div>
-  </div>
-  <!-- Receta 9 -->
-  <div class="col">
-    <div class="card shadow-sm h-100 border-0">
-      <img src="/assets/img/iamge 4.png" class="card-img-top" alt="Ensalada de Quinua Roja">
-      <div class="card-body">
-        <h5 class="card-title color-rosa">Ensalada de Quinua Roja</h5>
-        <p class="card-text">Omega 3 y fibra. Ideal para cenas ligeras.</p>
-        <a href="#" class="btn btn-custom btn-sm">Ver receta</a>
-      </div>
-    </div>
-  </div>
-  <!-- Receta 10 -->
-  <div class="col">
-    <div class="card shadow-sm h-100 border-0">
-      <img src="/assets/img/image 1.png" class="card-img-top" alt="Verduras y pollo">
-      <div class="card-body">
-        <h5 class="card-title color-rosa">Salteado de verduras con pollo</h5>
-        <p class="card-text">Alto en proteína magra. Regula la glucosa post comida.</p>
-        <a href="#" class="btn btn-custom btn-sm">Ver receta</a>
-      </div>
-    </div>
-  </div>
-</div>
+// Botón calendario
+document.getElementById('btn-calendario').onclick = function() {
+  window.open('https://calendar.google.com/', '_blank');
+};
 
-<div class="row row-cols-1 row-cols-md-3 g-4 mb-4">
-  <!-- Receta 13 -->
-  <div class="col">
-    <div class="card shadow-sm h-100 border-0">
-      <img src="/assets/img/helado-frutos-rojos-receta.jpg" class="card-img-top" alt="helado-frutos-rojos-receta">
-      <div class="card-body">
-        <h5 class="card-title color-rosa">Helado de frutos rojos</h5>
-        <p class="card-text">Omega 3 y fibra. Ideal para cenas ligeras.</p>
-        <a href="#" class="btn btn-custom btn-sm">Ver receta</a>
-      </div>
-    </div>
-  </div>
-  <!-- Receta 14 -->
-  <div class="col">
-    <div class="card shadow-sm h-100 border-0">
-      <img src="/assets/img/no-sugar-oatmeal-cookies-DSC6386.jpg" class="card-img-top" alt="Galletas de avena sin azúcar">
-      <div class="card-body">
-        <h5 class="card-title color-rosa">Galletas de Avena sin azúcar</h5>
-        <p class="card-text">Omega 3 y fibra. Ideal para cenas ligeras.</p>
-        <a href="#" class="btn btn-custom btn-sm">Ver receta</a>
-      </div>
-    </div>
-  </div>
-  <!-- Receta 15 -->
-  <div class="col">
-    <div class="card shadow-sm h-100 border-0">
-      <img src="/assets/img/hamburguesas-de-quinua-con-verduras_version_1651746536.jpg" class="card-img-top" alt="Hamburguesa de Quinua">
-      <div class="card-body">
-        <h5 class="card-title color-rosa">Hamburguesa de Quinua</h5>
-        <p class="card-text">Omega 3 y fibra. Ideal para cenas ligeras.</p>
-        <a href="#" class="btn btn-custom btn-sm">Ver receta</a>
-      </div>
-    </div>
-  </div>
-</div>
+// Botón favorito
+document.getElementById('btn-favorito').onclick = function() {
+  alert('Receta agregada a favoritos (simulado)');
+  // Puedes guardar en localStorage aquí
+};
 
-<div class="row row-cols-1 row-cols-md-3 g-4 mb-4">
-  <!-- Receta 16 -->
-  <div class="col">
-    <div class="card shadow-sm h-100 border-0">
-      <img src="/assets/img/guiso de quinua.png" class="card-img-top" alt="guiso de quinua">
-      <div class="card-body">
-        <h5 class="card-title color-rosa">Guiso de Quinua</h5>
-        <p class="card-text">Omega 3 y fibra. Ideal para cenas ligeras.</p>
-        <a href="#" class="btn btn-custom btn-sm">Ver receta</a>
-      </div>
-    </div>
-  </div>
-  <!-- Receta 17 -->
-  <div class="col">
-    <div class="card shadow-sm h-100 border-0">
-      <img src="/assets/img/photo.webp" class="card-img-top" alt="Ensalada de Quinua">
-      <div class="card-body">
-        <h5 class="card-title color-rosa">Ensalada de Quinua</h5>
-        <p class="card-text">Omega 3 y fibra. Ideal para cenas ligeras.</p>
-        <a href="#" class="btn btn-custom btn-sm">Ver receta</a>
-      </div>
-    </div>
-  </div>
-  <!-- Receta 18 -->
-  <div class="col">
-    <div class="card shadow-sm h-100 border-0">
-      <img src="/assets/img/arroz-con-leche-de-almendras-peru-min-1024x683.webp" class="card-img-top" alt="Arroz con leche de almendras">
-      <div class="card-body">
-        <h5 class="card-title color-rosa">Arroz con leche de Almendras</h5>
-        <p class="card-text">Omega 3 y fibra. Ideal para cenas ligeras.</p>
-        <a href="#" class="btn btn-custom btn-sm">Ver receta</a>
-      </div>
-    </div>
-  </div>
-</div>
-
-<div class="row row-cols-1 row-cols-md-3 g-4 mb-4">
-  <!-- Receta 19 -->
-  <div class="col">
-    <div class="card shadow-sm h-100 border-0">
-      <img src="/assets/img/356bf349146dc46799cc10aca08a24b8.jpg" class="card-img-top" alt="Pudín de Chía">
-      <div class="card-body">
-        <h5 class="card-title color-rosa">Pudín de Chía</h5>
-        <p class="card-text">Omega 3 y fibra. Ideal para cenas ligeras.</p>
-        <a href="#" class="btn btn-custom btn-sm">Ver receta</a>
-      </div>
-    </div>
-  </div>
-  <!-- Receta 20 -->
-  <div class="col">
-    <div class="card shadow-sm h-100 border-0">
-      <img src="/assets/img/chaufa de quinua im.webp" class="card-img-top" alt="Chaufa de Quinua">
-      <div class="card-body">
-        <h5 class="card-title color-rosa">Chaufa de Quinua</h5>
-        <p class="card-text">Omega 3 y fibra. Ideal para cenas ligeras.</p>
-        <a href="#" class="btn btn-custom btn-sm">Ver receta</a>
-      </div>
-    </div>
-  </div>
-  <!-- Receta 21 -->
-  <div class="col">
-    <div class="card shadow-sm h-100 border-0">
-      <img src="/assets/img/arroz-con-leche-de-almendras-peru-min-1024x683.webp" class="card-img-top" alt="Arroz con leche de almendras">
-      <div class="card-body">
-        <h5 class="card-title color-rosa">Arroz con leche de Almendras</h5>
-        <p class="card-text">Omega 3 y fibra. Ideal para cenas ligeras.</p>
-        <a href="#" class="btn btn-custom btn-sm">Ver receta</a>
-      </div>
-    </div>
-  </div>
-</div>
-
-<div class="row row-cols-1 row-cols-md-3 g-4 mb-4">
-  <!-- Receta 22 -->
-  <div class="col">
-    <div class="card shadow-sm h-100 border-0">
-      <img src="/assets/img/guiso de quinua.png" class="card-img-top" alt="guiso de quinua">
-      <div class="card-body">
-        <h5 class="card-title color-rosa">Guiso de Quinua</h5>
-        <p class="card-text">Omega 3 y fibra. Ideal para cenas ligeras.</p>
-        <a href="#" class="btn btn-custom btn-sm">Ver receta</a>
-      </div>
-    </div>
-  </div>
-  <!-- Receta 23 -->
-  <div class="col">
-    <div class="card shadow-sm h-100 border-0">
-      <img src="/assets/img/photo.webp" class="card-img-top" alt="Ensalada de Quinua">
-      <div class="card-body">
-        <h5 class="card-title color-rosa">Ensalda de Quinua</h5>
-        <p class="card-text">Omega 3 y fibra. Ideal para cenas ligeras.</p>
-        <a href="#" class="btn btn-custom btn-sm">Ver receta</a>
-      </div>
-    </div>
-  </div>
-  <!-- Receta 24 -->
-  <div class="col">
-    <div class="card shadow-sm h-100 border-0">
-      <img src="/assets/img/arroz-con-leche-de-almendras-peru-min-1024x683.webp" class="card-img-top" alt="Arroz con leche de almendras">
-      <div class="card-body">
-        <h5 class="card-title color-rosa">Arroz con leche de Almendras</h5>
-        <p class="card-text">Omega 3 y fibra. Ideal para cenas ligeras.</p>
-        <a href="#" class="btn btn-custom btn-sm">Ver receta</a>
-      </div>
-    </div>
-  </div>
-</div>
-
-<div class="row row-cols-1 row-cols-md-3 g-4 mb-4">
-  <!-- Receta 25 -->
-  <div class="col">
-    <div class="card shadow-sm h-100 border-0">
-      <img src="/assets/img/guiso de quinua.png" class="card-img-top" alt="guiso de quinua">
-      <div class="card-body">
-        <h5 class="card-title color-rosa">Guiso de Quinua</h5>
-        <p class="card-text">Omega 3 y fibra. Ideal para cenas ligeras.</p>
-        <a href="#" class="btn btn-custom btn-sm">Ver receta</a>
-      </div>
-    </div>
-  </div>
-  <!-- Receta 26 -->
-  <div class="col">
-    <div class="card shadow-sm h-100 border-0">
-      <img src="/assets/img/photo.webp" class="card-img-top" alt="Ensalada de Quinua">
-      <div class="card-body">
-        <h5 class="card-title color-rosa">Ensalda de Quinua</h5>
-        <p class="card-text">Omega 3 y fibra. Ideal para cenas ligeras.</p>
-        <a href="#" class="btn btn-custom btn-sm">Ver receta</a>
-      </div>
-    </div>
-  </div>
-  <!-- Receta 27 -->
-  <div class="col">
-    <div class="card shadow-sm h-100 border-0">
-      <img src="/assets/img/arroz-con-leche-de-almendras-peru-min-1024x683.webp" class="card-img-top" alt="Arroz con leche de almendras">
-      <div class="card-body">
-        <h5 class="card-title color-rosa">Arroz con leche de Almendras</h5>
-        <p class="card-text">Omega 3 y fibra. Ideal para cenas ligeras.</p>
-        <a href="#" class="btn btn-custom btn-sm">Ver receta</a>
-      </div>
-    </div>
-  </div>
-</div>
-
-<div class="row row-cols-1 row-cols-md-3 g-4 mb-4">
-  <!-- Receta 28 -->
-  <div class="col">
-    <div class="card shadow-sm h-100 border-0">
-      <img src="/assets/img/guiso de quinua.png" class="card-img-top" alt="guiso de quinua">
-      <div class="card-body">
-        <h5 class="card-title color-rosa">Guiso de Quinua</h5>
-        <p class="card-text">Omega 3 y fibra. Ideal para cenas ligeras.</p>
-        <a href="#" class="btn btn-custom btn-sm">Ver receta</a>
-      </div>
-    </div>
-  </div>
-  <!-- Receta 29 -->
-  <div class="col">
-    <div class="card shadow-sm h-100 border-0">
-      <img src="/assets/img/photo.webp" class="card-img-top" alt="Ensalada de Quinua">
-      <div class="card-body">
-        <h5 class="card-title color-rosa">Ensalda de Quinua</h5>
-        <p class="card-text">Omega 3 y fibra. Ideal para cenas ligeras.</p>
-        <a href="#" class="btn btn-custom btn-sm">Ver receta</a>
-      </div>
-    </div>
-  </div>
-  <!-- Receta 30 -->
-  <div class="col">
-    <div class="card shadow-sm h-100 border-0">
-      <img src="/assets/img/arroz-con-leche-de-almendras-peru-min-1024x683.webp" class="card-img-top" alt="Arroz con leche de almendras">
-      <div class="card-body">
-        <h5 class="card-title color-rosa">Arroz con leche de Almendras</h5>
-        <p class="card-text">Omega 3 y fibra. Ideal para cenas ligeras.</p>
-        <a href="#" class="btn btn-custom btn-sm">Ver receta</a>
-      </div>
-    </div>
-  </div>
-</div>
-
-<div class="row row-cols-1 row-cols-md-3 g-4 mb-4">
-  <!-- Receta 31 -->
-  <div class="col">
-    <div class="card shadow-sm h-100 border-0">
-      <img src="/assets/img/guiso de quinua.png" class="card-img-top" alt="guiso de quinua">
-      <div class="card-body">
-        <h5 class="card-title color-rosa">Guiso de Quinua</h5>
-        <p class="card-text">Omega 3 y fibra. Ideal para cenas ligeras.</p>
-        <a href="#" class="btn btn-custom btn-sm">Ver receta</a>
-      </div>
-    </div>
-  </div>
-  <!-- Receta 32 -->
-  <div class="col">
-    <div class="card shadow-sm h-100 border-0">
-      <img src="/assets/img/photo.webp" class="card-img-top" alt="Ensalada de Quinua">
-      <div class="card-body">
-        <h5 class="card-title color-rosa">Ensalda de Quinua</h5>
-        <p class="card-text">Omega 3 y fibra. Ideal para cenas ligeras.</p>
-        <a href="#" class="btn btn-custom btn-sm">Ver receta</a>
-      </div>
-    </div>
-  </div>
-  <!-- Receta 33 -->
-  <div class="col">
-    <div class="card shadow-sm h-100 border-0">
-      <img src="/assets/img/arroz-con-leche-de-almendras-peru-min-1024x683.webp" class="card-img-top" alt="Arroz con leche de almendras">
-      <div class="card-body">
-        <h5 class="card-title color-rosa">Arroz con leche de Almendras</h5>
-        <p class="card-text">Omega 3 y fibra. Ideal para cenas ligeras.</p>
-        <a href="#" class="btn btn-custom btn-sm">Ver receta</a>
-      </div>
-    </div>
-  </div>
-</div>
-
-<div class="row row-cols-1 row-cols-md-3 g-4 mb-4">
-  <!-- Receta 34 -->
-  <div class="col">
-    <div class="card shadow-sm h-100 border-0">
-      <img src="/assets/img/guiso de quinua.png" class="card-img-top" alt="guiso de quinua">
-      <div class="card-body">
-        <h5 class="card-title color-rosa">Guiso de Quinua</h5>
-        <p class="card-text">Omega 3 y fibra. Ideal para cenas ligeras.</p>
-        <a href="#" class="btn btn-custom btn-sm">Ver receta</a>
-      </div>
-    </div>
-  </div>
-  <!-- Receta 35 -->
-  <div class="col">
-    <div class="card shadow-sm h-100 border-0">
-      <img src="/assets/img/photo.webp" class="card-img-top" alt="Ensalada de Quinua">
-      <div class="card-body">
-        <h5 class="card-title color-rosa">Ensalda de Quinua</h5>
-        <p class="card-text">Omega 3 y fibra. Ideal para cenas ligeras.</p>
-        <a href="#" class="btn btn-custom btn-sm">Ver receta</a>
-      </div>
-    </div>
-  </div>
-  <!-- Receta 36 -->
-  <div class="col">
-    <div class="card shadow-sm h-100 border-0">
-      <img src="/assets/img/arroz-con-leche-de-almendras-peru-min-1024x683.webp" class="card-img-top" alt="Arroz con leche de almendras">
-      <div class="card-body">
-        <h5 class="card-title color-rosa">Arroz con leche de Almendras</h5>
-        <p class="card-text">Omega 3 y fibra. Ideal para cenas ligeras.</p>
-        <a href="#" class="btn btn-custom btn-sm">Ver receta</a>
-      </div>
-    </div>
-  </div>
-</div>
-
-<div class="row row-cols-1 row-cols-md-3 g-4 mb-4">
-  <!-- Receta 37 -->
-  <div class="col">
-    <div class="card shadow-sm h-100 border-0">
-      <img src="/assets/img/guiso de quinua.png" class="card-img-top" alt="guiso de quinua">
-      <div class="card-body">
-        <h5 class="card-title color-rosa">Guiso de Quinua</h5>
-        <p class="card-text">Omega 3 y fibra. Ideal para cenas ligeras.</p>
-        <a href="#" class="btn btn-custom btn-sm">Ver receta</a>
-      </div>
-    </div>
-  </div>
-  <!-- Receta 38 -->
-  <div class="col">
-    <div class="card shadow-sm h-100 border-0">
-      <img src="/assets/img/photo.webp" class="card-img-top" alt="Ensalada de Quinua">
-      <div class="card-body">
-        <h5 class="card-title color-rosa">Ensalda de Quinua</h5>
-        <p class="card-text">Omega 3 y fibra. Ideal para cenas ligeras.</p>
-        <a href="#" class="btn btn-custom btn-sm">Ver receta</a>
-      </div>
-    </div>
-  </div>
-  <!-- Receta 39 -->
-  <div class="col">
-    <div class="card shadow-sm h-100 border-0">
-      <img src="/assets/img/arroz-con-leche-de-almendras-peru-min-1024x683.webp" class="card-img-top" alt="Arroz con leche de almendras">
-      <div class="card-body">
-        <h5 class="card-title color-rosa">Arroz con leche de Almendras</h5>
-        <p class="card-text">Omega 3 y fibra. Ideal para cenas ligeras.</p>
-        <a href="#" class="btn btn-custom btn-sm">Ver receta</a>
-      </div>
-    </div>
-  </div>
-</div>
-
-<div class="row row-cols-1 row-cols-md-3 g-4 mb-4">
-  <!-- Receta 40 -->
-  <div class="col">
-    <div class="card shadow-sm h-100 border-0">
-      <img src="/assets/img/guiso de quinua.png" class="card-img-top" alt="guiso de quinua">
-      <div class="card-body">
-        <h5 class="card-title color-rosa">Guiso de Quinua</h5>
-        <p class="card-text">Omega 3 y fibra. Ideal para cenas ligeras.</p>
-        <a href="#" class="btn btn-custom btn-sm">Ver receta</a>
-      </div>
-    </div>
-  </div>
-  <!-- Receta 41 -->
-  <div class="col">
-    <div class="card shadow-sm h-100 border-0">
-      <img src="/assets/img/photo.webp" class="card-img-top" alt="Ensalada de Quinua">
-      <div class="card-body">
-        <h5 class="card-title color-rosa">Ensalda de Quinua</h5>
-        <p class="card-text">Omega 3 y fibra. Ideal para cenas ligeras.</p>
-        <a href="#" class="btn btn-custom btn-sm">Ver receta</a>
-      </div>
-    </div>
-  </div>
-  <!-- Receta 42 -->
-  <div class="col">
-    <div class="card shadow-sm h-100 border-0">
-      <img src="/assets/img/arroz-con-leche-de-almendras-peru-min-1024x683.webp" class="card-img-top" alt="Arroz con leche de almendras">
-      <div class="card-body">
-        <h5 class="card-title color-rosa">Arroz con leche de Almendras</h5>
-        <p class="card-text">Omega 3 y fibra. Ideal para cenas ligeras.</p>
-        <a href="#" class="btn btn-custom btn-sm">Ver receta</a>
-      </div>
-    </div>
-  </div>
-</div>
-
-<div class="row row-cols-1 row-cols-md-3 g-4 mb-4">
-  <!-- Receta 43 -->
-  <div class="col">
-    <div class="card shadow-sm h-100 border-0">
-      <img src="/assets/img/guiso de quinua.png" class="card-img-top" alt="guiso de quinua">
-      <div class="card-body">
-        <h5 class="card-title color-rosa">Guiso de Quinua</h5>
-        <p class="card-text">Omega 3 y fibra. Ideal para cenas ligeras.</p>
-        <a href="#" class="btn btn-custom btn-sm">Ver receta</a>
-      </div>
-    </div>
-  </div>
-  <!-- Receta 44 -->
-  <div class="col">
-    <div class="card shadow-sm h-100 border-0">
-      <img src="/assets/img/photo.webp" class="card-img-top" alt="Ensalada de Quinua">
-      <div class="card-body">
-        <h5 class="card-title color-rosa">Ensalda de Quinua</h5>
-        <p class="card-text">Omega 3 y fibra. Ideal para cenas ligeras.</p>
-        <a href="#" class="btn btn-custom btn-sm">Ver receta</a>
-      </div>
-    </div>
-  </div>
-  <!-- Receta 45 -->
-  <div class="col">
-    <div class="card shadow-sm h-100 border-0">
-      <img src="/assets/img/arroz-con-leche-de-almendras-peru-min-1024x683.webp" class="card-img-top" alt="Arroz con leche de almendras">
-      <div class="card-body">
-        <h5 class="card-title color-rosa">Arroz con leche de Almendras</h5>
-        <p class="card-text">Omega 3 y fibra. Ideal para cenas ligeras.</p>
-        <a href="#" class="btn btn-custom btn-sm">Ver receta</a>
-      </div>
-    </div>
-  </div>
-</div>
-
-
-    <!-- Más recetas... -->
-  <footer>
-    <p>© 2025 SumaqVida - Todos los derechos reservados</p>
-  </footer>
-
-  <!-- JS -->
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+// Botón lista súper
+document.getElementById('btn-lista-super').onclick = function() {
+  alert('Ingredientes agregados a tu lista de compras (simulado)');
+  // Puedes guardar en localStorage aquí
+};
+      document.getElementById('receta-detalle').innerHTML = `<p class="text-danger">Receta no encontrada.</p>`;
+    }
+  </script>
 </body>
 </html>
